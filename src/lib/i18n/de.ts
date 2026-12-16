@@ -618,6 +618,9 @@ export const DE: Record<string, string> = {
   "Jaune pâle, translucide": "Blassgelb, durchscheinend",
   "Poire, pomme, citron, notes beurrées": "Birne, Apfel, Zitrone, buttrige Noten",
   "Gras, séveux, belle fraîcheur": "Füllig, saftig, schöne Frische",
+  "Jaune pâle, reflets verts à dorés": "Blassgelb, grünliche bis goldene Reflexe",
+  "Agrumes, pomme verte, notes résineuses et florales": "Zitrusfrüchte, grüner Apfel, harzige und florale Noten",
+  "Vive, tendue, finale saline": "Lebhaft, straff, salziger Abgang",
   "Acidité vive, structuré, grand potentiel de garde": "Lebhafte Säure, strukturiert, grosses Lagerpotenzial",
 
   // ---- Révélation

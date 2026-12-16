@@ -150,6 +150,11 @@ export const CEPAGE_INFO: Record<string, CepageInfo> = {
     nez: 'Poire, pomme, citron, notes beurrées',
     bouche: 'Gras, séveux, belle fraîcheur',
   },
+  'Rèze': {
+    robe: 'Jaune pâle, reflets verts à dorés',
+    nez: 'Agrumes, pomme verte, notes résineuses et florales',
+    bouche: 'Vive, tendue, finale saline',
+  },
 }
 
 // ---- Profils pour classer les cépages dans la devinette ----
@@ -194,6 +199,7 @@ export const CEPAGE_PROFILS: Record<string, CepageProfil> = {
   'Ermitage':        { robes: ['Or / Paille'], aromes: ['Coing', 'Amande', 'Miel', 'Abricot', 'Pêche', 'Épices'], bouche: [3, 4] },
   'Completer':       { robes: ['Jaune pâle', 'Or / Paille'], aromes: ['Coing', 'Mandarine', 'Citron', 'Herbes aromatiques', 'Pomme', 'Miel', 'Épices'], bouche: [0, 2] },
   'Merlot blanc':    { robes: ['Jaune pâle'], aromes: ['Poire', 'Pomme', 'Citron', 'Beurre', 'Pêche'], bouche: [2, 3] },
+  'Rèze':            { robes: ['Jaune pâle'], aromes: ['Citron', 'Pomme', 'Herbes aromatiques', 'Minéralité', 'Fleurs blanches', 'Pamplemousse'], bouche: [0, 2] },
 }
 
 // Classe les cépages du plus proche au plus éloigné de ce que le joueur a noté.
