@@ -24,6 +24,7 @@ export function getAromeIcon(arome: string): string | null {
     'Mandarine':          '/aromes/mandarine.png',
     'Pamplemousse':       '/aromes/pamplemousse_2.png',
     'Ananas':             '/aromes/ananas_2.png',
+    'Mangue':             '/aromes/mangue.png',
     'Litchi':             '/aromes/litchi_2.png',
     'Fruit de la passion':'/aromes/fruitpassion.png',
 
@@ -62,6 +63,8 @@ export function getAromeIcon(arome: string): string | null {
     'Notes sauvages':     '/aromes/gibier.png',
     'Cuir':               '/aromes/cuir.png',
     'Minéralité':         '/aromes/granite (1).png',
+    'Salin':              '/aromes/sel.png',
+    'Sève':               '/aromes/pomme-de-pin.png',
     'Beurre':             '/aromes/beurre.png',
     'Miel':               '/aromes/miel.png',
   }

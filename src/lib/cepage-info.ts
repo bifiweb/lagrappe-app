@@ -189,7 +189,7 @@ export const CEPAGE_PROFILS: Record<string, CepageProfil> = {
   'Sauvignon':       { robes: ['Jaune pâle'], aromes: ['Pamplemousse', 'Herbe coupée', 'Fruit de la passion', 'Herbes aromatiques', 'Citron', 'Rhubarbe', 'Minéralité'], bouche: [0, 1] },
   'Gewurztraminer':  { robes: ['Jaune pâle', 'Or / Paille'], aromes: ['Litchi', 'Rose', 'Épices', 'Fruit de la passion', 'Miel'], bouche: [3, 4] },
   'Viognier':        { robes: ['Or / Paille'], aromes: ['Abricot', 'Pêche', 'Fleurs blanches', 'Miel', 'Épices'], bouche: [3, 4] },
-  'Petite Arvine':   { robes: ['Jaune pâle'], aromes: ['Rhubarbe', 'Pamplemousse', 'Fruit de la passion', 'Citron', 'Minéralité'], bouche: [0, 2] },
+  'Petite Arvine':   { robes: ['Jaune pâle'], aromes: ['Rhubarbe', 'Pamplemousse', 'Fruit de la passion', 'Citron', 'Mangue', 'Minéralité', 'Salin'], bouche: [0, 2] },
   'Heida':           { robes: ['Jaune pâle', 'Or / Paille'], aromes: ['Pomme', 'Herbes aromatiques', 'Coing', 'Pamplemousse', 'Épices', 'Minéralité'], bouche: [1, 3] },
   'Müller Thurgau':  { robes: ['Jaune pâle'], aromes: ['Fleurs blanches', 'Pêche', 'Pomme', 'Citron', 'Herbes aromatiques'], bouche: [1, 2] },
   'Johannisberg':    { robes: ['Jaune pâle', 'Or / Paille'], aromes: ['Amande', 'Pomme', 'Herbes aromatiques', 'Fleurs blanches', 'Pêche', 'Miel'], bouche: [2, 3] },
@@ -199,7 +199,7 @@ export const CEPAGE_PROFILS: Record<string, CepageProfil> = {
   'Ermitage':        { robes: ['Or / Paille'], aromes: ['Coing', 'Amande', 'Miel', 'Abricot', 'Pêche', 'Épices'], bouche: [3, 4] },
   'Completer':       { robes: ['Jaune pâle', 'Or / Paille'], aromes: ['Coing', 'Mandarine', 'Citron', 'Herbes aromatiques', 'Pomme', 'Miel', 'Épices'], bouche: [0, 2] },
   'Merlot blanc':    { robes: ['Jaune pâle'], aromes: ['Poire', 'Pomme', 'Citron', 'Beurre', 'Pêche'], bouche: [2, 3] },
-  'Rèze':            { robes: ['Jaune pâle'], aromes: ['Citron', 'Pomme', 'Herbes aromatiques', 'Minéralité', 'Fleurs blanches', 'Pamplemousse'], bouche: [0, 2] },
+  'Rèze':            { robes: ['Jaune pâle'], aromes: ['Sève', 'Citron', 'Salin', 'Pomme', 'Herbes aromatiques', 'Fleurs blanches'], bouche: [0, 2] },
 }
 
 // Classe les cépages du plus proche au plus éloigné de ce que le joueur a noté.
