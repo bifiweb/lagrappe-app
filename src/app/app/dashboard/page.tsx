@@ -7,12 +7,17 @@ import type { Profile, Project } from '@/types'
 import { avatarUrl } from '@/lib/gameCharacters'
 import PushBanner from '@/components/PushBanner'
 import PromoValais from '@/components/PromoValais'
+import BottleIcon from '@/components/BottleIcon'
 import { useT, LangSwitch } from '@/lib/i18n'
 
 export default function DashboardPage() {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [projects, setProjects] = useState<Project[]>([])
   const [loading, setLoading] = useState(true)
+  // Jeux auxquels le joueur a déjà participé et qui ont encore des bouteilles à déguster
+  type MyGame = { id: string; name: string; slug: string; image: string | null; template: string | null
+    wines: { id: string; type: string; bottle_number: number; done: boolean }[]; href: string; live: boolean }
+  const [myGames, setMyGames] = useState<MyGame[]>([])
   const router = useRouter()
   const supabase = createClient()
   const t = useT()
@@ -37,6 +42,41 @@ export default function DashboardPage() {
           .rpc('get_visible_projects', { p_user_id: user.id })
         setProjects(proj ?? [])
       }
+
+      // Mes jeux en cours : à partir des parties où ce joueur était inscrit
+      try {
+        const { data: mine } = await supabase.from('session_players').select('session_id').eq('user_id', user.id)
+        const sids = Array.from(new Set((mine ?? []).map((m: { session_id: string }) => m.session_id).filter(Boolean)))
+        if (sids.length) {
+          const { data: sess } = await supabase.from('sessions')
+            .select('id, project_id, wine_id, status, evening_id, created_at').in('id', sids)
+            .order('created_at', { ascending: false })
+          const pids = Array.from(new Set((sess ?? []).map((s: any) => s.project_id).filter(Boolean))) as string[]
+          if (pids.length) {
+            const [{ data: projs }, { data: ws }] = await Promise.all([
+              supabase.from('projects').select('id, name, slug, image_url, template').in('id', pids),
+              supabase.from('wines').select('id, project_id, type, bottle_number').in('project_id', pids).order('bottle_number'),
+            ])
+            const recent = Date.now() - 3 * 864e5
+            const games: MyGame[] = []
+            for (const pr of (projs ?? []) as any[]) {
+              if (pr.template === 'cepage') continue
+              const ps = (sess ?? []).filter((s: any) => s.project_id === pr.id)
+              const done = new Set(ps.filter((s: any) => s.status === 'revealed').map((s: any) => s.wine_id))
+              const pw = ((ws ?? []) as any[]).filter(w => w.project_id === pr.id)
+                .map(w => ({ id: w.id, type: w.type, bottle_number: w.bottle_number, done: done.has(w.id) }))
+              if (!pw.length || pw.every(w => w.done)) continue
+              const last: any = ps[0]
+              const live = !!last && last.status !== 'revealed' && new Date(last.created_at).getTime() > recent
+              games.push({
+                id: pr.id, name: pr.name, slug: pr.slug, image: pr.image_url, template: pr.template, wines: pw, live,
+                href: live ? `/app/session/${last.id}` : `/app/project/${pr.slug}${last && !last.evening_id ? '?mode=solo' : ''}`,
+              })
+            }
+            setMyGames(games)
+          }
+        }
+      } catch {}
 
       setLoading(false)
     }
@@ -94,7 +134,51 @@ export default function DashboardPage() {
 
         <PushBanner />
 
-        <PromoValais source="dashboard" />
+        {/* Mes jeux en cours */}
+        {myGames.length > 0 && (
+          <div style={{ marginBottom: '1.5rem' }}>
+            <div style={{ fontSize: '12px', color: '#888', marginBottom: '10px', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '.04em' }}>
+              {t('Tes jeux en cours')}
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {myGames.map(g => {
+                const nDone = g.wines.filter(w => w.done).length
+                return (
+                  <div key={g.id} onClick={() => router.push(g.href)}
+                    style={{ background: '#fff', border: '1px solid #8d323b', borderRadius: '16px', padding: '1rem 1.1rem', cursor: 'pointer', boxShadow: '0 4px 14px rgba(94,31,39,.10)' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                      {g.image
+                        ? <img src={g.image} alt="" style={{ width: '44px', height: '44px', borderRadius: '10px', objectFit: 'cover', flexShrink: 0 }} />
+                        : <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: '#f5ede8', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><BottleIcon type="rouge" size={30} /></div>}
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontWeight: '600', fontSize: '15px', color: '#1a1a1a', marginBottom: '2px' }}>{g.name}</div>
+                        <div style={{ fontSize: '12px', color: '#888' }}>
+                          {g.live ? t('Partie en cours') : t('{n}/{total} bouteilles dégustées', { n: nDone, total: g.wines.length })}
+                        </div>
+                      </div>
+                      <span style={{ background: '#8d323b', color: '#fff', borderRadius: '10px', padding: '8px 12px', fontSize: '13px', fontWeight: '600', whiteSpace: 'nowrap' }}>
+                        {g.live ? t('Reprendre →') : t('Continuer →')}
+                      </span>
+                    </div>
+                    {g.wines.length > 1 && (
+                      <div style={{ display: 'flex', gap: '8px', marginTop: '10px', paddingLeft: '56px' }}>
+                        {g.wines.map(w => (
+                          <span key={w.id} title={`#${w.bottle_number}`} style={{ position: 'relative', opacity: w.done ? 1 : 0.35 }}>
+                            <BottleIcon type={w.type} size={26} />
+                            {w.done && <span style={{ position: 'absolute', right: '-7px', top: '-4px', fontSize: '10px', color: '#27a348', fontWeight: 700 }}>✓</span>}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Promo : inutile pour qui joue déjà au Valais à l'aveugle */}
+        <PromoValais source="dashboard" hide={myGames.some(g => g.template === 'valais_wine')} />
 
         {/* Salutation */}
         <div style={{ marginBottom: '2rem' }}>
@@ -113,7 +197,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Projets */}
-        {projects.length === 0 ? (
+        {projects.length === 0 && myGames.length > 0 ? null : projects.length === 0 ? (
           <div style={{ background: '#fff', border: '0.5px solid #e0e0e0', borderRadius: '16px', padding: '2rem', textAlign: 'center' }}>
             <div style={{ fontSize: '32px', marginBottom: '1rem' }}>🍾</div>
             <p style={{ color: '#888', fontSize: '14px', margin: '0 0 1rem' }}>
