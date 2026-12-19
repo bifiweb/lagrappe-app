@@ -11,6 +11,8 @@ import PromoValais from '@/components/PromoValais'
 
 export default function RevealPage() {
   const [session, setSession] = useState<Session | null>(null)
+  // Encart promo : « Découvrir » en général ; dans une partie du Valais à l'aveugle, version « Offrir le jeu »
+  const [promoMode, setPromoMode] = useState<'wait' | 'decouvrir' | 'offrir'>('wait')
   const [wine, setWine] = useState<Wine | null>(null)
   const [notes, setNotes] = useState<GrappisteNotes | null>(null)
   const [tastings, setTastings] = useState<Tasting[]>([])
@@ -49,6 +51,10 @@ export default function RevealPage() {
       const { data: sess } = await supabase
         .from('sessions').select('*').eq('id', sessionId).single()
       setSession(sess)
+      if (sess?.project_id) {
+        supabase.from('projects').select('template').eq('id', sess.project_id).single()
+          .then(({ data: proj }) => setPromoMode(proj?.template === 'valais_wine' ? 'offrir' : 'decouvrir'))
+      } else setPromoMode('decouvrir')
 
       if (sess?.evening_id) {
         const eveningId = sess.evening_id
@@ -727,7 +733,7 @@ export default function RevealPage() {
 
         {!session?.evening_id && (
           <div style={{ marginTop: '1.5rem' }}>
-            <PromoValais source="revelation" />
+            <PromoValais source={promoMode === 'offrir' ? 'revelation-jeu' : 'revelation'} hide={promoMode === 'wait'} offrir={promoMode === 'offrir'} />
           </div>
         )}
 

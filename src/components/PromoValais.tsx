@@ -9,7 +9,8 @@ const END = new Date('2026-12-25T00:00:00+01:00')
 const KEY = 'promo_valais_hidden'
 const IMG = 'https://cdn.shopify.com/s/files/1/0383/1660/5571/files/SWC-gens-grapp.png?v=1793193462&width=640'
 
-export default function PromoValais({ source, hide = false }: { source: string; hide?: boolean }) {
+// offrir : variante pour les joueurs d'une partie du Valais à l'aveugle (ils connaissent déjà le jeu → on leur propose de l'offrir)
+export default function PromoValais({ source, hide = false, offrir = false }: { source: string; hide?: boolean; offrir?: boolean }) {
   const t = useT()
   const [show, setShow] = useState(false)
 
@@ -42,16 +43,18 @@ export default function PromoValais({ source, hide = false }: { source: string; 
         style={{ display: 'block', width: '100%', aspectRatio: '3 / 1.3', objectFit: 'cover', objectPosition: 'center 40%' }} />
       <div style={{ padding: '14px 16px 16px' }}>
         <div style={{ fontSize: '11px', fontWeight: '600', letterSpacing: '.08em', textTransform: 'uppercase', opacity: .8, marginBottom: '4px' }}>
-          {t('🎄 Nouveau pour Noël')}
+          {offrir ? t('🎁 Le jeu vous a plu ?') : t('🎄 Nouveau pour Noël')}
         </div>
         <div style={{ fontSize: '18px', fontWeight: '700', marginBottom: '6px' }}>
-          {t("Le Valais à l'aveugle")}
+          {offrir ? t("Offrez Le Valais à l'aveugle") : t("Le Valais à l'aveugle")}
         </div>
         <div style={{ fontSize: '13px', lineHeight: 1.5, opacity: .92, marginBottom: '12px' }}>
-          {t('Des vins valaisans à deviner, tous les joueurs ensemble dans La grAPP. En solo, en duo ou en coffret de 6.')}
+          {offrir
+            ? t('Le même jeu à glisser sous le sapin : en solo, en duo ou en coffret de 6 vins valaisans.')
+            : t('Des vins valaisans à deviner, tous les joueurs ensemble dans La grAPP. En solo, en duo ou en coffret de 6.')}
         </div>
         <span style={{ display: 'inline-block', background: '#fff', color: '#8d323b', borderRadius: '10px', padding: '9px 14px', fontSize: '14px', fontWeight: '600' }}>
-          {t('Découvrir le jeu →')}
+          {offrir ? t('Offrir le jeu →') : t('Découvrir le jeu →')}
         </span>
       </div>
       <button onClick={close} aria-label={t('Fermer')}

@@ -824,4 +824,8 @@ export const DE: Record<string, string> = {
   "Le Valais à l'aveugle": "Das Wallis blind",
   "Des vins valaisans à deviner, tous les joueurs ensemble dans La grAPP. En solo, en duo ou en coffret de 6.": "Walliser Weine zum Erraten, alle Spieler:innen gemeinsam in der grAPP. Solo, im Duo oder als 6er-Box.",
   "Découvrir le jeu →": "Spiel entdecken →",
+  "🎁 Le jeu vous a plu ?": "🎁 Hat euch das Spiel gefallen?",
+  "Offrez Le Valais à l'aveugle": "Verschenkt «Le Valais à l'aveugle»",
+  "Le même jeu à glisser sous le sapin : en solo, en duo ou en coffret de 6 vins valaisans.": "Das gleiche Spiel für unter den Weihnachtsbaum: solo, im Duo oder als 6er-Box mit Walliser Weinen.",
+  "Offrir le jeu →": "Spiel verschenken →",
 }

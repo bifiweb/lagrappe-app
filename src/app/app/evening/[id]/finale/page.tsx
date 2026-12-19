@@ -22,6 +22,8 @@ const CONFETTI_COUNT = 40
 export default function EveningFinalePage() {
   const [user, setUser] = useState<{ id: string } | null>(null)
   const [evening, setEvening] = useState<Evening | null>(null)
+  // Encart promo : « Découvrir » en général ; dans une partie du Valais à l'aveugle, version « Offrir le jeu »
+  const [promoMode, setPromoMode] = useState<'wait' | 'decouvrir' | 'offrir'>('wait')
   const [sessions, setSessions] = useState<Session[]>([])
   const [leaderboard, setLeaderboard] = useState<FinalEntry[]>([])
   const [wines, setWines] = useState<Wine[]>([])
@@ -44,6 +46,11 @@ export default function EveningFinalePage() {
       setEvening(ev)
 
       if (!ev) { setLoading(false); return }
+
+      if (ev.project_id) {
+        supabase.from('projects').select('template').eq('id', ev.project_id).single()
+          .then(({ data: proj }) => setPromoMode(proj?.template === 'valais_wine' ? 'offrir' : 'decouvrir'))
+      } else setPromoMode('decouvrir')
 
       const { data: allSessions } = await supabase
         .from('sessions').select('*').eq('evening_id', eveningId).order('order_in_evening')
@@ -296,7 +303,7 @@ export default function EveningFinalePage() {
           </div>
         )}
 
-        <PromoValais source="finale-soiree" />
+        <PromoValais source={promoMode === 'offrir' ? 'finale-soiree-jeu' : 'finale-soiree'} hide={promoMode === 'wait'} offrir={promoMode === 'offrir'} />
 
         <button onClick={() => router.push('/app/dashboard')}
           style={{ width: '100%', padding: '14px', background: '#6B4FAE', color: '#fff', border: 'none', borderRadius: '12px', fontSize: '15px', fontWeight: '500', cursor: 'pointer', marginBottom: '8px' }}>
