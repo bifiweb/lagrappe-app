@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter, useParams } from 'next/navigation'
-import { WINE_CONTENT, MAX_AROMES, ELEVAGE_OPTIONS } from '@/types'
+import { WINE_CONTENT, MAX_AROMES, ELEVAGE_OPTIONS, cepagesPourTemplate } from '@/types'
 import { getAromeIcon } from '@/lib/arome-icons'
 import { getAccordIcon } from '@/lib/accord-icons'
 import { CEPAGE_INFO, rankCepages } from '@/lib/cepage-info'
@@ -140,6 +140,8 @@ export default function TastingPage() {
   const supabase = createClient()
   const sessionId = params.id as string
   const t = useT()
+  const DRAFT_KEY = `tasting_draft_${sessionId}`
+  const [draftUser, setDraftUser] = useState<string | null>(null)
 
   const steps = ['Vue', 'Nez', 'Bouche', 'Accords', 'Notes', 'Devinette'].map(s => t(s))
   const stepIcons = ['👁️', '👃', '👄', '🍴', '📝', '🔮']
@@ -162,10 +164,52 @@ export default function TastingPage() {
           if (proj?.template === 'valais_wine') setRegion('Valais')
         }
       }
+      // Déjà soumise (retour arrière, lien rouvert) → salle d'attente
+      const { data: mine } = await supabase.from('tastings').select('submitted_at')
+        .eq('session_id', sessionId).eq('user_id', user.id).maybeSingle()
+      if (mine?.submitted_at) { router.replace(`/app/session/${sessionId}/waiting`); return }
+
+      // Brouillon local : on reprend là où le joueur en était (rafraîchissement, appli fermée…)
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY)
+        if (raw) {
+          const d = JSON.parse(raw)
+          if (d.user === user.id) {
+            setStep(d.step ?? 0); setRobe(d.robe ?? null); setNezIntensite(d.nezIntensite ?? 3)
+            setAromes(d.aromes ?? []); setBoucheIndex(d.boucheIndex ?? 2); setAccords(d.accords ?? [])
+            setPrix(d.prix ?? ''); setMillesime(d.millesime ?? ''); setCepage(d.cepage ?? null)
+            if (d.region) setRegion(d.region)
+            setScorePerso(d.scorePerso ?? null); setNotes(d.notes ?? ''); setElevage(d.elevage ?? null)
+            setHintsUsed(d.hintsUsed ?? 0); setHintCounts(d.hintCounts ?? { aromes: 0, cepage: 0, region: 0 })
+            setEliminatedAromes(d.eliminatedAromes ?? []); setEliminatedCepages(d.eliminatedCepages ?? [])
+            setEliminatedRegions(d.eliminatedRegions ?? [])
+          }
+        }
+      } catch {}
+      setDraftUser(user.id)
       setLoading(false)
     }
     load()
   }, [])
+
+  // Sauvegarde du brouillon à chaque changement
+  useEffect(() => {
+    if (!draftUser) return
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        user: draftUser, step, robe, nezIntensite, aromes, boucheIndex, accords, prix, millesime,
+        cepage, region, scorePerso, notes, elevage, hintsUsed, hintCounts,
+        eliminatedAromes, eliminatedCepages, eliminatedRegions,
+      }))
+    } catch {}
+  }, [draftUser, step, robe, nezIntensite, aromes, boucheIndex, accords, prix, millesime, cepage, region,
+      scorePerso, notes, elevage, hintsUsed, hintCounts, eliminatedAromes, eliminatedCepages, eliminatedRegions])
+
+  // Nouvelle étape : repartir du haut (sinon on garde le scroll de l'étape précédente,
+  // visible surtout de Nez → Bouche, deux écrans longs)
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+  }, [step])
 
   // Révélation forcée pendant que ce joueur remplit encore sa fiche
   useEffect(() => {
@@ -208,7 +252,7 @@ export default function TastingPage() {
 
     const wineContent = WINE_CONTENT[wine.type]
     const allOptions: string[] = section === 'aromes' ? wineContent.aromes
-      : section === 'cepage' ? wineContent.cepages
+      : section === 'cepage' ? cepagesPourTemplate(wineContent.cepages, projectTemplate)
       : wineContent.regions
 
     const alreadyExcluded = section === 'aromes'
@@ -259,6 +303,7 @@ export default function TastingPage() {
       .update({ tasting_done: true })
       .eq('session_id', sessionId)
       .eq('user_id', user.id)
+    try { localStorage.removeItem(DRAFT_KEY) } catch {}
     router.push(`/app/session/${sessionId}/waiting`)
     setSaving(false)
   }
@@ -750,7 +795,7 @@ export default function TastingPage() {
               </div>
               <HintBanner used={hintCounts.cepage} onUse={() => useHint('cepage')} />
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
-                {rankCepages(content.cepages, { type: wine.type, robe, aromes, boucheIndex }).map(c => {
+                {rankCepages(cepagesPourTemplate(content.cepages, projectTemplate), { type: wine.type, robe, aromes, boucheIndex }).map(c => {
                   const eliminated = eliminatedCepages.includes(c)
                   return (
                     <button key={c} onClick={() => { if (!eliminated) { setCepage(c); haptic() } }}

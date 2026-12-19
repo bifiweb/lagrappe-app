@@ -190,6 +190,12 @@ export interface QuizQuestion {
   created_at: string
 }
 
+// ---- Cépages masqués dans le template « Vin du Valais » (peu ou pas cultivés en Valais) ----
+export const VALAIS_CEPAGES_MASQUES = ['Merlot blanc', 'Müller Thurgau', 'Pinot Gris', 'Gewurztraminer', 'Garanoir', 'Carminoir']
+export function cepagesPourTemplate(cepages: string[], template?: string | null): string[] {
+  return template === 'valais_wine' ? cepages.filter(c => !VALAIS_CEPAGES_MASQUES.includes(c)) : cepages
+}
+
 // ---- Données de contenu par type de vin ----
 export interface WineContent {
   robes: string[]

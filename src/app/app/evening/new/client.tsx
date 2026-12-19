@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { CHARACTERS, avatarUrl, getCharacter } from '@/lib/gameCharacters'
 import type { Profile, Wine, Project } from '@/types'
 import { useT } from '@/lib/i18n'
+import BottleIcon from '@/components/BottleIcon'
 
 const accent = '#8d323b'
 
@@ -179,7 +180,7 @@ export default function NewEveningClient() {
                       {orderIndex + 1}
                     </div>
                   )}
-                  <div style={{ fontSize: '22px', marginBottom: '6px' }}>{selected ? '🍾' : '○'}</div>
+                  <div style={{ fontSize: '22px', marginBottom: '6px' }}>{selected ? <BottleIcon type={wine.type} size={30} /> : '○'}</div>
                   <div style={{ fontWeight: '600', fontSize: '20px', color: selected ? accent : '#bbb' }}>
                     {wine.bottle_number}
                   </div>

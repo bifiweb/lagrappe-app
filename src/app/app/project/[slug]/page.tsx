@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import { useRouter, useParams } from 'next/navigation'
 import type { Profile, Project, Wine, SessionPlayer } from '@/types'
 import { useT } from '@/lib/i18n'
+import BottleIcon from '@/components/BottleIcon'
 import PromoValais from '@/components/PromoValais'
 
 export default function ProjectPage() {
@@ -13,6 +14,7 @@ export default function ProjectPage() {
   const [wines, setWines] = useState<Wine[]>([])
   const [revealedWineIds, setRevealedWineIds] = useState<Set<string>>(new Set())
   const [loading, setLoading] = useState(true)
+  const [resume, setResume] = useState<{ href: string; label: string } | null>(null)
   const [mode, setMode] = useState<'solo' | 'soiree' | null>(null)
   const [launchingCepage, setLaunchingCepage] = useState(false)
   const [pseudo, setPseudo] = useState('')
@@ -61,10 +63,35 @@ export default function ProjectPage() {
             (sessions ?? []).map((s: { wine_id: string }) => s.wine_id)
           )
           setRevealedWineIds(revealed)
+
+          // Partie en cours (moins de 3 jours) → bandeau « Reprendre »
+          const since = new Date(Date.now() - 3 * 864e5).toISOString()
+          const { data: recent } = await supabase
+            .from('sessions').select('id, evening_id, status, order_in_evening')
+            .eq('project_id', proj.id).in('id', mySessionIds).gte('created_at', since)
+            .order('created_at', { ascending: false }).limit(1)
+          const last = recent?.[0]
+          if (last?.evening_id) {
+            const [{ data: ev }, { data: evSessions }] = await Promise.all([
+              supabase.from('evenings').select('bottle_order').eq('id', last.evening_id).single(),
+              supabase.from('sessions').select('id, status, order_in_evening').eq('evening_id', last.evening_id)
+                .order('order_in_evening', { ascending: false }),
+            ])
+            const total = (ev?.bottle_order as unknown as string[] | null)?.length ?? 0
+            const cur = evSessions?.[0]
+            const finished = cur && cur.status === 'revealed' && (cur.order_in_evening ?? 0) >= total
+            if (cur && !finished) setResume({
+              href: `/app/session/${cur.id}`,
+              label: t('Bouteille {n}/{total}').replace('{n}', String(cur.order_in_evening ?? 1)).replace('{total}', String(total)),
+            })
+          } else if (last && last.status !== 'revealed') {
+            setResume({ href: `/app/session/${last.id}`, label: '' })
+          }
         }
       }
 
       if (prof?.display_name) setPseudo(prof.display_name)
+      if (new URLSearchParams(window.location.search).get('mode') === 'solo') setMode('solo')
 
       setLoading(false)
     }
@@ -165,6 +192,18 @@ export default function ProjectPage() {
         )}
 
         {/* Choix du mode (templates vin suisse / valais) */}
+        {!isCepage && !mode && resume && (
+          <button onClick={() => router.push(resume.href)}
+            style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '12px', textAlign: 'left', background: '#8d323b', color: '#fff', border: 'none', borderRadius: '16px', padding: '14px 16px', marginBottom: '1.5rem', cursor: 'pointer', boxShadow: '0 4px 14px rgba(94,31,39,.25)' }}>
+            <span style={{ fontSize: '26px' }}>▶️</span>
+            <span style={{ flex: 1 }}>
+              <span style={{ display: 'block', fontSize: '15px', fontWeight: 600 }}>{t('Reprendre ta partie en cours')}</span>
+              {resume.label && <span style={{ display: 'block', fontSize: '12px', opacity: .85 }}>{resume.label}</span>}
+            </span>
+            <span style={{ fontSize: '14px', fontWeight: 600 }}>{t('Reprendre →')}</span>
+          </button>
+        )}
+
         {!isCepage && !mode && (
           <>
             <div style={{ marginBottom: '1.5rem' }}>
@@ -190,7 +229,7 @@ export default function ProjectPage() {
                       {t('Une bouteille')}
                     </div>
                     <div style={{ fontSize: '13px', color: '#888' }}>
-                      {t('Une bouteille à la fois, solo ou en groupe')}
+                      {t('Un vin, un classement : seul ou à plusieurs, et on enchaîne avec une autre bouteille quand on veut')}
                     </div>
                   </div>
                 </div>
@@ -210,7 +249,7 @@ export default function ProjectPage() {
                         {t('Soirée continue')}
                       </div>
                       <div style={{ fontSize: '13px', color: '#888' }}>
-                        {t('Plusieurs vins le même soir, solo ou en groupe')}
+                        {t("Plusieurs vins à la suite : les points s'additionnent, grand classement à la fin")}
                       </div>
                     </div>
                   </div>
@@ -266,7 +305,7 @@ export default function ProjectPage() {
                       onMouseEnter={e => (e.currentTarget.style.borderColor = '#8d323b')}
                       onMouseLeave={e => (e.currentTarget.style.borderColor = isRevealed ? '#c8e6c9' : '#e0e0e0')}>
                       <div style={{ fontSize: '32px', marginBottom: '8px' }}>
-                        {isRevealed ? '✓' : '🍾'}
+                        {isRevealed ? '✓' : <BottleIcon type={wine.type} size={48} />}
                       </div>
                       <div style={{ fontWeight: '500', fontSize: '22px', color: '#8d323b', marginBottom: '4px' }}>
                         {wine.bottle_number}

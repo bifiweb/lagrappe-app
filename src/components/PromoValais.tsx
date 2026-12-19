@@ -6,6 +6,8 @@ import { useT } from '@/lib/i18n'
 // Encart promo Noël 2026 : « Le Valais à l'aveugle ».
 // Disparaît tout seul après la date de fin. Le ✕ le masque jusqu'à la prochaine visite (sessionStorage).
 const END = new Date('2026-12-25T00:00:00+01:00')
+// Variante fin de partie : les gens jouent pendant les fêtes → reste visible jusqu'au 15 janvier inclus
+const END_OFFRIR = new Date('2027-01-16T00:00:00+01:00')
 const KEY = 'promo_valais_hidden'
 const IMG = 'https://cdn.shopify.com/s/files/1/0383/1660/5571/files/SWC-gens-grapp.png?v=1793193462&width=640'
 
@@ -15,11 +17,11 @@ export default function PromoValais({ source, hide = false, offrir = false }: { 
   const [show, setShow] = useState(false)
 
   useEffect(() => {
-    if (hide || Date.now() >= END.getTime()) { setShow(false); return }
+    if (hide || Date.now() >= (offrir ? END_OFFRIR : END).getTime()) { setShow(false); return }
     let hidden = false
     try { hidden = sessionStorage.getItem(KEY) === '1' } catch {}
     setShow(!hidden)
-  }, [hide])
+  }, [hide, offrir])
 
   if (!show) return null
 
@@ -46,15 +48,15 @@ export default function PromoValais({ source, hide = false, offrir = false }: { 
           {offrir ? t('🎁 Le jeu vous a plu ?') : t('🎄 Nouveau pour Noël')}
         </div>
         <div style={{ fontSize: '18px', fontWeight: '700', marginBottom: '6px' }}>
-          {offrir ? t("Offrez Le Valais à l'aveugle") : t("Le Valais à l'aveugle")}
+          {offrir ? t("Rejouez ou faites-le découvrir") : t("Le Valais à l'aveugle")}
         </div>
         <div style={{ fontSize: '13px', lineHeight: 1.5, opacity: .92, marginBottom: '12px' }}>
           {offrir
-            ? t('Le même jeu à glisser sous le sapin : en solo, en duo ou en coffret de 6 vins valaisans.')
+            ? t("Le Valais à l'aveugle existe en solo, en duo ou en coffret de 6 : de quoi organiser la prochaine partie ou l'offrir à des amis.")
             : t('Des vins valaisans à deviner, tous les joueurs ensemble dans La grAPP. En solo, en duo ou en coffret de 6.')}
         </div>
         <span style={{ display: 'inline-block', background: '#fff', color: '#8d323b', borderRadius: '10px', padding: '9px 14px', fontSize: '14px', fontWeight: '600' }}>
-          {offrir ? t('Offrir le jeu →') : t('Découvrir le jeu →')}
+          {offrir ? t('Voir les formats →') : t('Découvrir le jeu →')}
         </span>
       </div>
       <button onClick={close} aria-label={t('Fermer')}

@@ -6,6 +6,7 @@ import { useRouter, useParams } from 'next/navigation'
 import { CHARACTERS, avatarUrl, getCharacter } from '@/lib/gameCharacters'
 import type { Session, Wine } from '@/types'
 import { useT } from '@/lib/i18n'
+import BottleIcon from '@/components/BottleIcon'
 
 export default function JoinSessionPage() {
   const [session, setSession] = useState<Session | null>(null)
@@ -136,7 +137,7 @@ export default function JoinSessionPage() {
 
         <div style={{ background: '#fff', border: '0.5px solid #e0e0e0', borderRadius: '16px', padding: '1.25rem', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '14px' }}>
           <div style={{ width: '56px', height: '56px', borderRadius: '12px', background: wine?.type === 'rouge' ? '#f5ede8' : '#f5f3e8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '28px', flexShrink: 0 }}>
-            🍾
+            <BottleIcon type={wine?.type} size={40} />
           </div>
           <div>
             <div style={{ fontSize: '12px', color: '#888', marginBottom: '3px', textTransform: 'uppercase', letterSpacing: '.04em' }}>{t('Tu es invité à déguster')}</div>

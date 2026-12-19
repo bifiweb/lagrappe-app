@@ -13,6 +13,10 @@ export default function RevealPage() {
   const [session, setSession] = useState<Session | null>(null)
   // Encart promo : « Découvrir » en général ; dans une partie du Valais à l'aveugle, version « Offrir le jeu »
   const [promoMode, setPromoMode] = useState<'wait' | 'decouvrir' | 'offrir'>('wait')
+  // Mode « Une bouteille » : enchaîner avec une autre bouteille du même jeu
+  const [projectSlug, setProjectSlug] = useState<string | null>(null)
+  const [projectWineCount, setProjectWineCount] = useState(0)
+  const [nextSession, setNextSession] = useState<{ id: string; name: string; n: number | null } | null>(null)
   const [wine, setWine] = useState<Wine | null>(null)
   const [notes, setNotes] = useState<GrappisteNotes | null>(null)
   const [tastings, setTastings] = useState<Tasting[]>([])
@@ -52,8 +56,10 @@ export default function RevealPage() {
         .from('sessions').select('*').eq('id', sessionId).single()
       setSession(sess)
       if (sess?.project_id) {
-        supabase.from('projects').select('template').eq('id', sess.project_id).single()
-          .then(({ data: proj }) => setPromoMode(proj?.template === 'valais_wine' ? 'offrir' : 'decouvrir'))
+        supabase.from('projects').select('template, slug').eq('id', sess.project_id).single()
+          .then(({ data: proj }) => { setPromoMode(proj?.template === 'valais_wine' ? 'offrir' : 'decouvrir'); setProjectSlug(proj?.slug ?? null) })
+        supabase.from('wines').select('id', { count: 'exact', head: true }).eq('project_id', sess.project_id)
+          .then(({ count }) => setProjectWineCount(count ?? 0))
       } else setPromoMode('decouvrir')
 
       if (sess?.evening_id) {
@@ -205,6 +211,32 @@ export default function RevealPage() {
     })
     return Object.entries(counts).sort((a, b) => b[1] - a[1])
   }
+
+  // Un autre joueur de cette partie lance une nouvelle bouteille du même jeu → proposer de le rejoindre
+  useEffect(() => {
+    if (!session || session.evening_id || !session.project_id || players.length < 2) return
+    let stop = false
+    const check = async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user || stop) return
+      const { data: news } = await supabase.from('sessions').select('id, bottle_number, created_at')
+        .eq('project_id', session.project_id).is('evening_id', null).neq('status', 'revealed')
+        .gt('created_at', session.created_at).order('created_at', { ascending: false }).limit(5)
+      if (!news?.length) return
+      const { data: sp } = await supabase.from('session_players').select('session_id, user_id, pseudo')
+        .in('session_id', news.map((s: { id: string }) => s.id))
+      const coIds = new Set(players.map(p => p.user_id).filter(id => id !== user.id))
+      for (const s of news) {
+        const inside = (sp ?? []).filter((p: { session_id: string }) => p.session_id === s.id)
+        if (inside.some((p: { user_id: string }) => p.user_id === user.id)) continue
+        const host = inside.find((p: { user_id: string }) => coIds.has(p.user_id))
+        if (host) { if (!stop) setNextSession({ id: s.id, name: host.pseudo, n: s.bottle_number }); return }
+      }
+    }
+    check()
+    const iv = setInterval(check, 5000)
+    return () => { stop = true; clearInterval(iv) }
+  }, [session?.id, players.length])
 
   if (loading) return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#fdf8f5', fontFamily: 'system-ui, sans-serif' }}>
@@ -725,10 +757,32 @@ export default function RevealPage() {
             )}
           </>
         ) : (
-          <button onClick={() => router.push('/app/dashboard')}
-            style={{ width: '100%', padding: '13px', border: '0.5px solid #e0e0e0', borderRadius: '12px', background: '#fff', color: '#888', fontSize: '14px', cursor: 'pointer', marginTop: '1rem' }}>
-            {t('Retour au dashboard')}
-          </button>
+          <div style={{ background: '#fff', border: '0.5px solid #e0e0e0', borderRadius: '16px', padding: '1rem 1.25rem', marginTop: '1rem' }}>
+            <div style={{ fontSize: '11px', fontWeight: '500', color: '#888', textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '.75rem' }}>{t('Et maintenant ?')}</div>
+            {nextSession && (
+              <button onClick={() => router.push(`/app/session/${nextSession.id}/join`)}
+                style={{ width: '100%', padding: '14px', background: '#27a348', color: '#fff', border: 'none', borderRadius: '12px', fontSize: '15px', fontWeight: '600', cursor: 'pointer', marginBottom: '8px' }}>
+                {t('{name} lance la bouteille #{n}', { name: nextSession.name, n: nextSession.n ?? '' })} · {t('Rejoindre →')}
+              </button>
+            )}
+            {projectSlug && projectWineCount > 1 && (
+              <>
+                <button onClick={() => router.push(`/app/project/${projectSlug}?mode=solo`)}
+                  style={{ width: '100%', padding: '14px', background: nextSession ? '#fff' : accent, color: nextSession ? accent : '#fff', border: nextSession ? `1px solid ${accent}` : 'none', borderRadius: '12px', fontSize: '15px', fontWeight: '600', cursor: 'pointer' }}>
+                  {t('🍾 Déguster une autre bouteille')}
+                </button>
+                {players.length > 1 && (
+                  <div style={{ fontSize: '12px', color: '#888', textAlign: 'center', margin: '6px 0 0' }}>
+                    {t('Choisis la suivante, puis fais scanner le QR aux autres joueurs')}
+                  </div>
+                )}
+              </>
+            )}
+            <button onClick={() => router.push('/app/dashboard')}
+              style={{ width: '100%', padding: '13px', border: '1px solid #d8d8d8', borderRadius: '12px', background: '#fff', color: '#444', fontSize: '14px', fontWeight: '500', cursor: 'pointer', marginTop: '10px' }}>
+              {t("🏠 Retour à l'accueil")}
+            </button>
+          </div>
         )}
 
         {!session?.evening_id && (

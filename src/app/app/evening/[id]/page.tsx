@@ -110,13 +110,13 @@ export default function EveningLobbyPage() {
           const { data: mine } = u
             ? await supabase.from('session_players').select('id').eq('evening_id', eveningId).eq('user_id', u.id).limit(1)
             : { data: [] }
-          if (mine?.length) {
-            router.push(`/app/session/${sess.id}`)
-            return
-          }
           const { data: latest } = await supabase
             .from('sessions').select('*').eq('evening_id', eveningId)
             .order('order_in_evening', { ascending: false }).limit(1).single()
+          if (mine?.length) {
+            router.push(`/app/session/${(latest ?? sess).id}`)
+            return
+          }
           setLateSession(latest)
         }
       }
