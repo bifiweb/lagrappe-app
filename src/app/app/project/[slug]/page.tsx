@@ -216,37 +216,40 @@ export default function ProjectPage() {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '2rem' }}>
+              {/* Chemin classique : mis en avant */}
               <div onClick={() => setMode('solo')}
-                style={{ background: '#fff', border: '0.5px solid #e0e0e0', borderRadius: '16px', padding: '1.25rem', cursor: 'pointer' }}
-                onMouseEnter={e => (e.currentTarget.style.borderColor = '#8d323b')}
-                onMouseLeave={e => (e.currentTarget.style.borderColor = '#e0e0e0')}>
+                style={{ position: 'relative', background: '#fff', border: '1.5px solid #8d323b', borderRadius: '16px', padding: '1.35rem 1.25rem 1.25rem', cursor: 'pointer', boxShadow: '0 4px 14px rgba(94,31,39,.12)' }}>
+                <span style={{ position: 'absolute', top: '-10px', left: '16px', background: '#8d323b', color: '#fff', fontSize: '11px', fontWeight: '600', padding: '3px 10px', borderRadius: '10px', letterSpacing: '.02em' }}>
+                  {t('⭐ Le plus simple')}
+                </span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                  <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: '#f5ede8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', flexShrink: 0 }}>
-                    🍷
+                  <div style={{ width: '52px', height: '52px', borderRadius: '12px', background: '#f5ede8', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <BottleIcon type="rouge" size={40} />
                   </div>
-                  <div>
-                    <div style={{ fontWeight: '500', fontSize: '15px', color: '#1a1a1a', marginBottom: '3px' }}>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: '600', fontSize: '16px', color: '#1a1a1a', marginBottom: '3px' }}>
                       {t('Une bouteille')}
                     </div>
-                    <div style={{ fontSize: '13px', color: '#888' }}>
+                    <div style={{ fontSize: '13px', color: '#666' }}>
                       {t('Un vin, un classement : seul ou à plusieurs, et on enchaîne avec une autre bouteille quand on veut')}
                     </div>
                   </div>
+                  <div style={{ color: '#8d323b', fontSize: '22px' }}>›</div>
                 </div>
               </div>
 
               {wines.length >= 2 && (
                 <div onClick={() => project && router.push(`/app/evening/new?project=${project.id}`)}
-                  style={{ background: '#fff', border: '0.5px solid #e0e0e0', borderRadius: '16px', padding: '1.25rem', cursor: 'pointer' }}
+                  style={{ background: 'transparent', border: '0.5px dashed #d8d0c8', borderRadius: '16px', padding: '.9rem 1.25rem', cursor: 'pointer' }}
                   onMouseEnter={e => (e.currentTarget.style.borderColor = '#8d323b')}
                   onMouseLeave={e => (e.currentTarget.style.borderColor = '#e0e0e0')}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                    <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: '#edeaf8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', flexShrink: 0 }}>
+                    <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#edeaf8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', flexShrink: 0 }}>
                       🎉
                     </div>
                     <div>
-                      <div style={{ fontWeight: '500', fontSize: '15px', color: '#1a1a1a', marginBottom: '3px' }}>
-                        {t('Soirée continue')}
+                      <div style={{ fontWeight: '500', fontSize: '14px', color: '#444', marginBottom: '2px' }}>
+                        {t('Ou : soirée continue')}
                       </div>
                       <div style={{ fontSize: '13px', color: '#888' }}>
                         {t("Plusieurs vins à la suite : les points s'additionnent, grand classement à la fin")}

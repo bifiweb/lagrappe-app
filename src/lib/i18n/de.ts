@@ -829,6 +829,8 @@ export const DE: Record<string, string> = {
   "Le Valais à l'aveugle existe en solo, en duo ou en coffret de 6 : de quoi organiser la prochaine partie ou l'offrir à des amis.": "«Le Valais à l'aveugle» gibt es solo, im Duo oder als 6er-Box: für die nächste Runde oder als Geschenk für Freunde.",
   "Voir les formats →": "Formate ansehen →",
   "Tes jeux en cours": "Deine laufenden Spiele",
+  "⭐ Le plus simple": "⭐ Am einfachsten",
+  "Ou : soirée continue": "Oder: durchgehender Abend",
   "Masquer ce jeu": "Dieses Spiel ausblenden",
   "Les arômes de chacun": "Die Aromen aller Spieler",
   "moi": "ich",
