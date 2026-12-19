@@ -212,7 +212,7 @@ export function rankCepages(
   const score = (c: string) => {
     const p = CEPAGE_PROFILS[c]
     if (!p) return 0
-    // Les arômes priment : robe et bouche ne font que départager
+    // Les arômes comptent le plus, mais une bouche à l'opposé du cépage le fait reculer nettement
     let s = 0
     for (const a of aromes) {
       const i = p.aromes.indexOf(a)
@@ -222,7 +222,8 @@ export function rankCepages(
       if (robe && p.robes.includes(robe)) s += 1
       const [min, max] = p.bouche
       const ecart = boucheIndex < min ? min - boucheIndex : boucheIndex > max ? boucheIndex - max : 0
-      s += ecart === 0 ? 1 : ecart === 1 ? 0.5 : 0
+      // La structure discrimine fort : un vin vif ne peut pas être un cépage gras, et inversement
+      s += ecart === 0 ? 2 : ecart === 1 ? 0.5 : -1.5 * (ecart - 1)
     }
     return s
   }
