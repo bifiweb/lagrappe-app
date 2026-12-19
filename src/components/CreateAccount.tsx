@@ -22,11 +22,20 @@ export default function CreateAccount({ source, dismissible = true, tastingsCoun
   const [showEmail, setShowEmail] = useState(false)
 
   useEffect(() => {
+    // Retour de Google avec une erreur (cf. /auth/callback)
+    const sp = new URLSearchParams(window.location.search)
+    const le = sp.get('link_error')
+    if (le) {
+      setState(/already|exists|linked/i.test(le) ? 'google_exists' : 'error')
+      setShowEmail(true)
+      sp.delete('link_error')
+      window.history.replaceState(null, '', window.location.pathname + (sp.toString() ? `?${sp}` : ''))
+    }
     supabase.auth.getUser().then(({ data: { user } }) => {
       setAnon(!!user?.is_anonymous)
       let dismissed = false
       try { dismissed = dismissible && Number(localStorage.getItem(KEY) ?? 0) > Date.now() - 7 * 864e5 } catch {}
-      setHidden(dismissed)
+      setHidden(dismissed && !le)
     })
   }, [])
 
@@ -92,7 +101,7 @@ export default function CreateAccount({ source, dismissible = true, tastingsCoun
           </button>
           {state === 'google_exists' && (
             <div style={{ fontSize: '12px', color: '#a33', marginTop: '8px', lineHeight: 1.5 }}>
-              {t("Ce compte Google est déjà utilisé sur La grAPP. Connecte-toi avec lui depuis l'écran de connexion (les dégustations faites en invité ne seront pas reprises).")}
+              {t("Ce compte Google a déjà un compte La grAPP. Choisis un autre compte Google ou utilise ton e-mail ci-dessous. Tu peux aussi te connecter avec ce compte depuis l'écran de connexion, mais les dégustations faites en invité ne seront pas reprises.")}
             </div>
           )}
           {!showEmail ? (

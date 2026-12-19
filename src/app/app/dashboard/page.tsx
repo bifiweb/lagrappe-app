@@ -142,7 +142,7 @@ export default function DashboardPage() {
                   <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: profile?.avatar ? '#f5ede8' : '#8d323b', border: profile?.avatar ? '2px solid #8d323b' : 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', fontWeight: '600', color: '#fff', overflow: 'hidden' }}>
                     {profile?.avatar
                       ? <img src={avatarUrl(profile.avatar)} width={36} height={36} alt="" style={{ objectFit: 'cover', display: 'block' }} />
-                      : (profile?.display_name ?? profile?.email ?? '?')[0].toUpperCase()
+                      : (profile?.display_name || profile?.email || '?').charAt(0).toUpperCase()
                     }
                   </div>
                 </button>

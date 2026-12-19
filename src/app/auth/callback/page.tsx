@@ -17,6 +17,15 @@ function CallbackHandler() {
       const code = searchParams.get('code')
       const redirect = searchParams.get('redirect') ?? '/app/dashboard'
 
+      // Erreur renvoyée par Supabase (ex. compte Google déjà utilisé lors d'un rattachement) :
+      // on la transmet à la page d'origine au lieu de l'ignorer
+      const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''))
+      const err = searchParams.get('error_code') ?? hash.get('error_code') ?? searchParams.get('error') ?? hash.get('error')
+      if (err) {
+        router.replace(`${redirect}${redirect.includes('?') ? '&' : '?'}link_error=${encodeURIComponent(err)}`)
+        return
+      }
+
       if (code) {
         await supabase.auth.exchangeCodeForSession(code)
       }

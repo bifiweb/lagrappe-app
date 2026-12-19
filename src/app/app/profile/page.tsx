@@ -184,7 +184,7 @@ export default function ProfilePage() {
   )
 
   const char = selectedAvatar ? getCharacter(selectedAvatar) : null
-  const initials = (profile?.display_name ?? profile?.email ?? '?')[0].toUpperCase()
+  const initials = (profile?.display_name || profile?.email || '?').charAt(0).toUpperCase()
 
   return (
     <div style={{ minHeight: '100vh', background: '#fdf8f5', fontFamily: 'system-ui, sans-serif' }}>
