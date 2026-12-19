@@ -8,6 +8,7 @@ import type { Session, Wine, GrappisteNotes, Tasting, SessionPlayer, Evening } f
 import { PlayerAvatar } from '@/components/PlayerAvatar'
 import { useT } from '@/lib/i18n'
 import PromoValais from '@/components/PromoValais'
+import CreateAccount from '@/components/CreateAccount'
 
 export default function RevealPage() {
   const [session, setSession] = useState<Session | null>(null)
@@ -17,6 +18,7 @@ export default function RevealPage() {
   const [projectSlug, setProjectSlug] = useState<string | null>(null)
   const [projectWineCount, setProjectWineCount] = useState(0)
   const [nextSession, setNextSession] = useState<{ id: string; name: string; n: number | null } | null>(null)
+  const [myTastingsCount, setMyTastingsCount] = useState(0)
   const [wine, setWine] = useState<Wine | null>(null)
   const [notes, setNotes] = useState<GrappisteNotes | null>(null)
   const [tastings, setTastings] = useState<Tasting[]>([])
@@ -60,6 +62,8 @@ export default function RevealPage() {
           .then(({ data: proj }) => { setPromoMode(proj?.template === 'valais_wine' ? 'offrir' : 'decouvrir'); setProjectSlug(proj?.slug ?? null) })
         supabase.from('wines').select('id', { count: 'exact', head: true }).eq('project_id', sess.project_id)
           .then(({ count }) => setProjectWineCount(count ?? 0))
+        supabase.from('tastings').select('id', { count: 'exact', head: true }).eq('user_id', user.id).not('submitted_at', 'is', null)
+          .then(({ count }) => setMyTastingsCount(count ?? 0))
       } else setPromoMode('decouvrir')
 
       if (sess?.evening_id) {
@@ -552,7 +556,7 @@ export default function RevealPage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
 
             {/* Mes arômes */}
-            {myTasting && myTasting.aromes.length > 0 && (
+            {myTasting && myTasting.aromes.length > 0 && tastings.filter(ts => ts.aromes?.length).length < 2 && (
               <div style={{ background: '#fff', border: '0.5px solid #e0e0e0', borderRadius: '16px', padding: '1rem 1.25rem' }}>
                 <div style={{ fontSize: '11px', fontWeight: '500', color: '#888', textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '.75rem' }}>{t('Mes arômes')}</div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
@@ -600,6 +604,38 @@ export default function RevealPage() {
                 {t('👤 = ton arôme · ✓ = arôme des grappistes')}
               </div>
             </div>
+
+            {/* Arômes de chaque joueur */}
+            {tastings.filter(ts => ts.aromes?.length).length > 1 && (
+              <div style={{ background: '#fff', border: '0.5px solid #e0e0e0', borderRadius: '16px', padding: '1rem 1.25rem' }}>
+                <div style={{ fontSize: '11px', fontWeight: '500', color: '#888', textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '.75rem' }}>{t('Les arômes de chacun')}</div>
+                {[...tastings].filter(ts => ts.aromes?.length)
+                  .sort((a, b) => (a.user_id === myTasting?.user_id ? -1 : b.user_id === myTasting?.user_id ? 1 : 0))
+                  .map(ts => {
+                    const pl = players.find(p => p.user_id === ts.user_id)
+                    const me = ts.user_id === myTasting?.user_id
+                    return (
+                      <div key={ts.user_id} style={{ marginBottom: '12px' }}>
+                        <div style={{ fontSize: '13px', fontWeight: '600', color: me ? accent : '#1a1a1a', marginBottom: '5px' }}>
+                          {pl?.pseudo ?? t('Joueur')}{me ? ` (${t('moi')})` : ''}
+                        </div>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
+                          {ts.aromes.map(a => {
+                            const isOfficial = notes?.aromes_officiels?.includes(a)
+                            return (
+                              <span key={a} style={{
+                                fontSize: '12px', padding: '3px 10px', borderRadius: '12px', fontWeight: '500',
+                                background: isOfficial ? '#e8f0e8' : '#f5f3f0', color: isOfficial ? '#27500A' : '#555',
+                                border: isOfficial ? '0.5px solid #c8e6c9' : '0.5px solid #e6e1da',
+                              }}>{t(a)}{isOfficial ? ' ✓' : ''}</span>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    )
+                  })}
+              </div>
+            )}
           </div>
         )}
 
@@ -782,6 +818,12 @@ export default function RevealPage() {
               style={{ width: '100%', padding: '13px', border: '1px solid #d8d8d8', borderRadius: '12px', background: '#fff', color: '#444', fontSize: '14px', fontWeight: '500', cursor: 'pointer', marginTop: '10px' }}>
               {t("🏠 Retour à l'accueil")}
             </button>
+          </div>
+        )}
+
+        {myTastingsCount >= 3 && (
+          <div style={{ marginTop: '1.25rem' }}>
+            <CreateAccount source="revelation" tastingsCount={myTastingsCount} />
           </div>
         )}
 

@@ -7,6 +7,7 @@ import type { Profile, Tasting } from '@/types'
 import { CHARACTERS, avatarUrl, getCharacter } from '@/lib/gameCharacters'
 import { usePushNotifications } from '@/hooks/usePushNotifications'
 import { useT, LangSwitch } from '@/lib/i18n'
+import CreateAccount from '@/components/CreateAccount'
 
 const accent = '#8d323b'
 
@@ -70,6 +71,11 @@ export default function ProfilePage() {
 
       const { data: prof } = await supabase
         .from('profiles').select('*').eq('id', user.id).single()
+      // Compte invité devenu compte e-mail : recopier l'adresse dans le profil
+      if (user.email && prof && !prof.email) {
+        await supabase.from('profiles').update({ email: user.email }).eq('id', user.id)
+        prof.email = user.email
+      }
       setProfile(prof)
       setDisplayName(prof?.display_name ?? '')
       setSelectedAvatar(prof?.avatar ?? null)
@@ -192,6 +198,8 @@ export default function ProfilePage() {
       </div>
 
       <div style={{ maxWidth: '500px', margin: '0 auto', padding: '1.5rem' }}>
+
+        <CreateAccount source="profil" dismissible={false} tastingsCount={tastings.length} />
 
         {/* Avatar + nom */}
         <div style={{ background: '#fff', border: '0.5px solid #e0e0e0', borderRadius: '16px', padding: '1.5rem', marginBottom: '1rem', textAlign: 'center' }}>

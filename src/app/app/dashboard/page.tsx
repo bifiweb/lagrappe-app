@@ -8,6 +8,7 @@ import { avatarUrl } from '@/lib/gameCharacters'
 import PushBanner from '@/components/PushBanner'
 import PromoValais from '@/components/PromoValais'
 import BottleIcon from '@/components/BottleIcon'
+import CreateAccount from '@/components/CreateAccount'
 import { useT, LangSwitch } from '@/lib/i18n'
 
 export default function DashboardPage() {
@@ -18,6 +19,17 @@ export default function DashboardPage() {
   type MyGame = { id: string; name: string; slug: string; image: string | null; template: string | null
     wines: { id: string; type: string; bottle_number: number; done: boolean }[]; href: string; live: boolean }
   const [myGames, setMyGames] = useState<MyGame[]>([])
+  const [tastingsCount, setTastingsCount] = useState(0)
+
+  // ✕ sur une carte : jeu masqué de l'accueil (sur ce téléphone) ; il revient si on y rejoue ensuite
+  const HIDE_KEY = 'hidden_games'
+  function hideGame(id: string) {
+    try {
+      const h = JSON.parse(localStorage.getItem(HIDE_KEY) ?? '{}')
+      h[id] = new Date().toISOString(); localStorage.setItem(HIDE_KEY, JSON.stringify(h))
+    } catch {}
+    setMyGames(gs => gs.filter(g => g.id !== id))
+  }
   const router = useRouter()
   const supabase = createClient()
   const t = useT()
@@ -29,7 +41,14 @@ export default function DashboardPage() {
 
       const { data: prof } = await supabase
         .from('profiles').select('*').eq('id', user.id).single()
+      if (user.email && prof && !prof.email) {
+        await supabase.from('profiles').update({ email: user.email }).eq('id', user.id)
+      }
       setProfile(prof)
+
+      const { count: nT } = await supabase.from('tastings').select('id', { count: 'exact', head: true })
+        .eq('user_id', user.id).not('submitted_at', 'is', null)
+      setTastingsCount(nT ?? 0)
 
       if (prof?.role === 'admin') {
         // Admin voit tous les projets actifs non archivés
@@ -58,6 +77,8 @@ export default function DashboardPage() {
               supabase.from('wines').select('id, project_id, type, bottle_number').in('project_id', pids).order('bottle_number'),
             ])
             const recent = Date.now() - 3 * 864e5
+            let hiddenGames: Record<string, string> = {}
+            try { hiddenGames = JSON.parse(localStorage.getItem(HIDE_KEY) ?? '{}') } catch {}
             const games: MyGame[] = []
             for (const pr of (projs ?? []) as any[]) {
               if (pr.template === 'cepage') continue
@@ -67,6 +88,7 @@ export default function DashboardPage() {
                 .map(w => ({ id: w.id, type: w.type, bottle_number: w.bottle_number, done: done.has(w.id) }))
               if (!pw.length || pw.every(w => w.done)) continue
               const last: any = ps[0]
+              if (hiddenGames[pr.id] && last && new Date(last.created_at) <= new Date(hiddenGames[pr.id])) continue
               const live = !!last && last.status !== 'revealed' && new Date(last.created_at).getTime() > recent
               games.push({
                 id: pr.id, name: pr.name, slug: pr.slug, image: pr.image_url, template: pr.template, wines: pw, live,
@@ -145,7 +167,9 @@ export default function DashboardPage() {
                 const nDone = g.wines.filter(w => w.done).length
                 return (
                   <div key={g.id} onClick={() => router.push(g.href)}
-                    style={{ background: '#fff', border: '1px solid #8d323b', borderRadius: '16px', padding: '1rem 1.1rem', cursor: 'pointer', boxShadow: '0 4px 14px rgba(94,31,39,.10)' }}>
+                    style={{ position: 'relative', background: '#fff', border: '1px solid #8d323b', borderRadius: '16px', padding: '1rem 1.1rem', cursor: 'pointer', boxShadow: '0 4px 14px rgba(94,31,39,.10)' }}>
+                    <button onClick={e => { e.stopPropagation(); hideGame(g.id) }} aria-label={t('Masquer ce jeu')} title={t('Masquer ce jeu')}
+                      style={{ position: 'absolute', top: '-9px', right: '-9px', width: '24px', height: '24px', borderRadius: '50%', border: '1px solid #e0e0e0', background: '#fff', color: '#999', fontSize: '12px', cursor: 'pointer', lineHeight: '22px', padding: 0, boxShadow: '0 1px 4px rgba(0,0,0,.08)' }}>✕</button>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                       {g.image
                         ? <img src={g.image} alt="" style={{ width: '44px', height: '44px', borderRadius: '10px', objectFit: 'cover', flexShrink: 0 }} />
@@ -176,6 +200,8 @@ export default function DashboardPage() {
             </div>
           </div>
         )}
+
+        {tastingsCount >= 3 && <CreateAccount source="accueil" tastingsCount={tastingsCount} />}
 
         {/* Promo : inutile pour qui joue déjà au Valais à l'aveugle */}
         <PromoValais source="dashboard" hide={myGames.some(g => g.template === 'valais_wine')} />
