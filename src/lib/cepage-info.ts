@@ -192,7 +192,7 @@ export const CEPAGE_PROFILS: Record<string, CepageProfil> = {
   'Petite Arvine':   { robes: ['Jaune pâle'], aromes: ['Rhubarbe', 'Pamplemousse', 'Fruit de la passion', 'Citron', 'Mangue', 'Minéralité', 'Salin'], bouche: [0, 2] },
   'Heida':           { robes: ['Jaune pâle', 'Or / Paille'], aromes: ['Pomme', 'Herbes aromatiques', 'Coing', 'Pamplemousse', 'Épices', 'Minéralité'], bouche: [1, 3] },
   'Müller Thurgau':  { robes: ['Jaune pâle'], aromes: ['Fleurs blanches', 'Pêche', 'Pomme', 'Citron', 'Herbes aromatiques'], bouche: [1, 2] },
-  'Johannisberg':    { robes: ['Jaune pâle', 'Or / Paille'], aromes: ['Amande', 'Pomme', 'Herbes aromatiques', 'Fleurs blanches', 'Pêche', 'Miel'], bouche: [2, 3] },
+  'Johannisberg':    { robes: ['Jaune pâle', 'Or / Paille'], aromes: ['Amande', 'Pomme', 'Poire', 'Herbes aromatiques', 'Fleurs blanches', 'Pêche', 'Miel'], bouche: [2, 3] },
   'Muscat':          { robes: ['Jaune pâle'], aromes: ['Raisin frais', 'Rose', 'Fleurs blanches', 'Pêche', 'Litchi', 'Abricot', 'Citron'], bouche: [1, 2] },
   'Amigne':          { robes: ['Or / Paille'], aromes: ['Mandarine', 'Miel', 'Abricot', 'Coing', 'Épices'], bouche: [3, 4] },
   'Humagne Blanche': { robes: ['Jaune pâle'], aromes: ['Herbes aromatiques', 'Tilleul', 'Fleurs blanches', 'Minéralité', 'Citron', 'Épices'], bouche: [1, 3] },
