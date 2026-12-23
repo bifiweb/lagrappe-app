@@ -44,7 +44,7 @@ export default function AdminMainPage() {
       if (!user) { router.push('/auth/login'); return }
 
       const { data: prof } = await supabase
-        .from('profiles').select('*').eq('id', user.id).single()
+        .from('profiles').select('id, role, display_name, avatar, created_at, notifications_enabled').eq('id', user.id).single()
       if (prof?.role !== 'admin') { router.push('/app/dashboard'); return }
 
       const { data: rawSessions } = await supabase
@@ -63,7 +63,7 @@ export default function AdminMainPage() {
         supabase.from('tastings').select('*').in('session_id', sessionIds),
         supabase.from('session_players').select('*').in('session_id', sessionIds),
         supabase.from('projects').select('*'),
-        supabase.from('profiles').select('id, email, display_name'),
+        supabase.rpc('admin_list_profiles'),
       ])
 
       const summaries: SessionSummary[] = rawSessions.map(session => {

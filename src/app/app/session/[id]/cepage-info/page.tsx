@@ -27,7 +27,7 @@ export default function CepageInfoPage() {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) { router.push('/auth/login'); return }
 
-      const { data: prof } = await supabase.from('profiles').select('*').eq('id', user.id).single()
+      const { data: prof } = await supabase.from('profiles').select('id, role, display_name, avatar, created_at, notifications_enabled').eq('id', user.id).single()
       setProfile(prof)
 
       const { data: sess } = await supabase.from('sessions').select('*').eq('id', sessionId).single()

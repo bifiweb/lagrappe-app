@@ -32,7 +32,7 @@ export default function NewEveningClient() {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) { router.push('/auth/login'); return }
 
-      const { data: prof } = await supabase.from('profiles').select('*').eq('id', user.id).single()
+      const { data: prof } = await supabase.from('profiles').select('id, role, display_name, avatar, created_at, notifications_enabled').eq('id', user.id).single()
       setProfile(prof)
       if (prof?.display_name) setPseudo(prof.display_name)
       setSelectedAvatar(prof?.avatar ?? null)

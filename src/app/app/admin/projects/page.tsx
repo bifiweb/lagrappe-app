@@ -42,7 +42,7 @@ export default function AdminProjectsPage() {
       if (!user) { router.push('/auth/login'); return }
 
       const { data: prof } = await supabase
-        .from('profiles').select('*').eq('id', user.id).single()
+        .from('profiles').select('id, role, display_name, avatar, created_at, notifications_enabled').eq('id', user.id).single()
       if (prof?.role !== 'admin') { router.push('/app/dashboard'); return }
 
       const { data: projs } = await supabase
@@ -57,9 +57,9 @@ export default function AdminProjectsPage() {
       }))
       setProjects(projectsWithStats)
 
-      const { data: allUsers } = await supabase
-        .from('profiles').select('*').order('email')
-      setUsers(allUsers ?? [])
+      // E-mails réservés aux admins : fonction admin_list_profiles (migration 031)
+      const { data: allUsers } = await supabase.rpc('admin_list_profiles')
+      setUsers(((allUsers ?? []) as any[]).sort((x, y) => (x.email ?? '').localeCompare(y.email ?? '')))
 
       setLoading(false)
     }

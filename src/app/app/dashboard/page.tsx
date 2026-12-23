@@ -40,11 +40,9 @@ export default function DashboardPage() {
       if (!user) { router.push('/auth/login'); return }
 
       const { data: prof } = await supabase
-        .from('profiles').select('*').eq('id', user.id).single()
-      if (user.email && prof && !prof.email) {
-        await supabase.from('profiles').update({ email: user.email }).eq('id', user.id)
-      }
-      setProfile(prof)
+        .from('profiles').select('id, role, display_name, avatar, created_at, notifications_enabled').eq('id', user.id).single()
+      // L'e-mail n'est plus lisible dans profiles (migration 032) : on prend celui du compte connecté
+      setProfile(prof ? { ...prof, email: user.email ?? '' } : prof)
 
       const { count: nT } = await supabase.from('tastings').select('id', { count: 'exact', head: true })
         .eq('user_id', user.id).not('submitted_at', 'is', null)

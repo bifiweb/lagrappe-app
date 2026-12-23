@@ -80,7 +80,7 @@ export default function FeedbacksPage() {
         ...(tastings ?? []).map((t: any) => t.user_id),
       ])]
       const { data: profiles } = allUserIds.length
-        ? await supabase.from('profiles').select('id, email').in('id', allUserIds)
+        ? await supabase.rpc('admin_list_profiles').in('id', allUserIds)
         : { data: [] }
 
       const profileMap = new Map((profiles ?? []).map((p: any) => [p.id, p.email]))

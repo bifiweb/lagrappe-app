@@ -70,12 +70,9 @@ export default function ProfilePage() {
       if (!user) { router.push('/auth/login'); return }
 
       const { data: prof } = await supabase
-        .from('profiles').select('*').eq('id', user.id).single()
-      // Compte invité devenu compte e-mail : recopier l'adresse dans le profil
-      if (user.email && prof && !prof.email) {
-        await supabase.from('profiles').update({ email: user.email }).eq('id', user.id)
-        prof.email = user.email
-      }
+        .from('profiles').select('id, role, display_name, avatar, created_at, notifications_enabled').eq('id', user.id).single()
+      // L'e-mail n'est plus lisible dans profiles (migration 032) : on prend celui du compte connecté
+      if (prof) (prof as any).email = user.email ?? ''
       setProfile(prof)
       setDisplayName(prof?.display_name ?? '')
       setSelectedAvatar(prof?.avatar ?? null)

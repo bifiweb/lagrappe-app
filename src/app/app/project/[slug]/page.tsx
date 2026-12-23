@@ -30,7 +30,7 @@ export default function ProjectPage() {
       if (!user) { router.push(`/auth/login?redirect=${encodeURIComponent(`/app/project/${params.slug}`)}`); return }
 
       const { data: prof } = await supabase
-        .from('profiles').select('*').eq('id', user.id).single()
+        .from('profiles').select('id, role, display_name, avatar, created_at, notifications_enabled').eq('id', user.id).single()
       setProfile(prof)
 
       const { data: proj } = await supabase

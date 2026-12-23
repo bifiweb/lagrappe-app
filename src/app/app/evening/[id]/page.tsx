@@ -83,7 +83,7 @@ export default function EveningLobbyPage() {
       if (u) {
         setUser(u)
         setIsLoggedIn(true)
-        const { data: prof } = await supabase.from('profiles').select('*').eq('id', u.id).single()
+        const { data: prof } = await supabase.from('profiles').select('id, role, display_name, avatar, created_at, notifications_enabled').eq('id', u.id).single()
         setProfile(prof)
         if (prof?.display_name) setPseudo(prof.display_name)
         setSelectedAvatar(prof?.avatar ?? null)

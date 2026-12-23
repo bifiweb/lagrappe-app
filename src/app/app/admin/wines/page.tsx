@@ -140,7 +140,7 @@ export default function AdminWinesPage() {
       if (!user) { router.push('/auth/login'); return }
 
       const { data: prof } = await supabase
-        .from('profiles').select('*').eq('id', user.id).single()
+        .from('profiles').select('id, role, display_name, avatar, created_at, notifications_enabled').eq('id', user.id).single()
       if (prof?.role !== 'admin') { router.push('/app/dashboard'); return }
 
       const { data: projs } = await supabase
